@@ -24,20 +24,20 @@
   },
   "dependencies": {
     "@bigcommerce/catalyst": "workspace:^",
-    "semver": "^7.7.2"
+    "semver": "^7.8.6"
   },
   "devDependencies": {
-    "@bigcommerce/eslint-config": "^2.11.0",
+    "@bigcommerce/eslint-config": "^2.13.1",
     "@bigcommerce/eslint-config-catalyst": "workspace:^",
-    "@swc/core": "^1.11.31",
-    "@swc/jest": "^0.2.38",
-    "@types/jest": "^29.5.14",
-    "@types/node": "^22.15.30",
-    "@types/semver": "^7.7.0",
+    "@swc/core": "^1.16.22",
+    "@swc/jest": "^0.2.39",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^22.20.7",
+    "@types/semver": "^7.8.0",
     "eslint": "^8.57.1",
-    "jest": "^29.7.0",
-    "prettier": "^3.6.2",
-    "tsup": "^8.5.0",
-    "typescript": "^5.8.3"
+    "jest": "^30.5.2",
+    "prettier": "^3.10.2",
+    "tsup": "^9.0.0",
+    "typescript": "^7.0.2"
   }
 }
