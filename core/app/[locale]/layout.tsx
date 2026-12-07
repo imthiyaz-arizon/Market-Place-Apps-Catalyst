@@ -6,7 +6,7 @@ import { notFound } from 'next/navigation';
 import { NextIntlClientProvider } from 'next-intl';
 import { setRequestLocale } from 'next-intl/server';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
-import { cache, PropsWithChildren } from 'react';
+import { cache, PropsWithChildren, Suspense } from 'react';
 
 import '../../globals.css';
 
@@ -21,10 +21,12 @@ import { AnalyticsProvider } from '~/components/analytics/provider';
 import { ConsentManager } from '~/components/consent-manager';
 import { ScriptsFragment } from '~/components/consent-manager/scripts-fragment';
 import { ContainerQueryPolyfill } from '~/components/polyfills/container-query';
+import { SalesPilotContext } from '~/components/sales-pilot/context';
 import { scriptsTransformer } from '~/data-transformers/scripts-transformer';
 import { getLocaleRouting } from '~/i18n/locale-config';
 import { LocaleRoutingProvider } from '~/i18n/locale-routing-provider';
 import { isAnalyticsDisabled } from '~/lib/analytics/is-analytics-disabled';
+import { salesPilotScriptUrl, withSalesPilotScript } from '~/lib/sales-pilot';
 import { getToastNotification } from '~/lib/server-toast';
 
 const RootLayoutMetadataQuery = graphql(
@@ -140,7 +142,11 @@ export default async function RootLayout({ params, children }: Props) {
   // https://next-intl-docs.vercel.app/docs/getting-started/app-router#add-setRequestLocale-to-all-layouts-and-pages
   setRequestLocale(locale);
 
-  const scripts = scriptsTransformer(rootData.data.site.content.scripts);
+  const salesPilotUrl = salesPilotScriptUrl(process.env.SALES_PILOT_SCRIPT_URL);
+  const scripts = withSalesPilotScript(
+    scriptsTransformer(rootData.data.site.content.scripts),
+    salesPilotUrl,
+  );
   const isCookieConsentEnabled =
     rootData.data.site.settings?.privacy?.cookieConsentEnabled ?? false;
   const privacyPolicyUrl = rootData.data.site.settings?.privacy?.privacyPolicyUrl;
@@ -162,6 +168,11 @@ export default async function RootLayout({ params, children }: Props) {
                   settings={isAnalyticsDisabled() ? null : rootData.data.site.settings}
                 >
                   <Providers>
+                    {salesPilotUrl && (
+                      <Suspense fallback={null}>
+                        <SalesPilotContext channelId={String(rootData.data.channel.entityId)} />
+                      </Suspense>
+                    )}
                     {toastNotificationCookieData && (
                       <CookieNotifications {...toastNotificationCookieData} />
                     )}
